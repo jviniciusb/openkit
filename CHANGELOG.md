@@ -6,6 +6,30 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the supported floor is OpenCode `>= 2.7.0`, in
+  `MIN_OPENCODE_VERSION` and the README/install requirements. `@opencode/plugin`
+  is pinned to 2.7.0, the version the context conformance test now checks. A
+  host older than 2.7.0 still loads the plugin and gets the warning, but is no
+  longer supported.
+- The local host contract mirrors OpenCode 2.7.0: `ToolOptions` models the Code
+  Mode object form (`pinned`, `description`, `input`, `output`, `idempotent`)
+  and the deprecated top-level `pinned`; `execute.before` events carry `info` and
+  `codemode`; `SkillDefinition` requires `path` and `content`.
+- `registerSkill` and `kit.skill` leave an existing skill with the same id in
+  place. OpenCode 2.7.0 loads disk and MCP skills before external plugins, so
+  yielding preserves the documented project-skill override instead of
+  clobbering it on load.
+- The doctor and plugin-options reader accept the documented
+  `{ "package": "openkit", "options": {...} }` plugin entry alongside the legacy
+  tuple form.
+
+### Fixed
+
+- Install docs no longer tell users to restart OpenCode: V2 reloads plugin config
+  changes live, with `opencode reload` as the fallback.
+
 ## [0.32.0] - 2026-11-23
 
 ### Changed

@@ -72,18 +72,23 @@ export interface ToolResult {
   content: unknown
 }
 
-/** Host-level tool options (V2 `Tool.Options`, including its `codemode`/`pinned` union). */
+/** Host-level tool options (V2 `Tool.Options`). */
 export type ToolOptions = {
   namespace?: string
   permission?: string
-} & (
-  | {
-      /** Scriptable from Code Mode; otherwise the tool is only directly callable. */
-      codemode?: true
-      pinned?: boolean
-    }
-  | { codemode: boolean; pinned?: never }
-)
+  /** Boolean toggles Code Mode; an object gives the Code Mode form its own shape. */
+  codemode?:
+    | boolean
+    | {
+        pinned?: boolean
+        description?: string
+        input?: unknown
+        output?: unknown
+        idempotent?: boolean
+      }
+  /** @deprecated Use `codemode.pinned` instead. Removed in the next minor. */
+  pinned?: boolean
+}
 
 export interface ToolDefinition {
   name: string
@@ -108,6 +113,10 @@ export interface ToolEditor {
 export interface ToolExecuteBeforeEvent {
   /** Effective name of the tool about to run, e.g. `"subagent"`. */
   tool: string
+  /** The tool's definition, when the host provides it. */
+  readonly info?: unknown
+  /** True when a Code Mode program made the call. */
+  readonly codemode: boolean
   /** Mutable tool input; assign or mutate it to change what executes. */
   input: unknown
   /** Invocation identifiers provided by the host. */
@@ -141,13 +150,15 @@ export interface SkillDefinition {
   id: string
   name: string
   description?: string
-  path?: string
-  content?: string
+  path: string
+  content: string
   autoinvoke?: boolean
   [key: string]: unknown
 }
 
 export interface SkillEditor {
+  /** Existing skill (disk, MCP, or an earlier plugin), if any. */
+  get(id: string): { id: string } | undefined
   /** `any` for the same reason as `ToolEditor.add`; the kit types `SkillInfo` itself. */
   add(definition: any): void
 }

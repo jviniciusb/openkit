@@ -85,7 +85,7 @@ and [`diagnosing-sessions`](src/skills/diagnosing-sessions/SKILL.md) (invoked wi
 
 ## Requirements
 
-- OpenCode V2 `>= 2.3.0`.
+- OpenCode V2 `>= 2.7.0`.
 - Bun, which OpenCode uses to load the plugin's TypeScript at runtime. There is no build step, and the package is not consumable by plain Node.
 
 ## Install
@@ -123,9 +123,9 @@ does). To make the effective configuration explicit, create
 }
 ```
 
-Restart OpenCode after changing `plugins` so it picks up the new entry. After
-restart, use `/kit enable <id>` or `/kit disable <id>` to toggle an item and
-`/kit config set` for settings.
+OpenCode watches `opencode.json(c)` and reloads plugin changes live, so the new
+entry loads without a restart. Once `/kit` is available, use `/kit enable <id>`
+or `/kit disable <id>` to toggle an item and `/kit config set` for settings.
 
 ### 3. Verify
 
@@ -142,7 +142,7 @@ Paste this into your OpenCode session:
 > Fetch and follow instructions from
 > https://raw.githubusercontent.com/jviniciusb/openkit/main/.opencode/INSTALL.md
 
-The agent adds the plugin, restarts OpenCode, and verifies with `/kit list`.
+The agent adds the plugin, waits for it to load, and verifies with `/kit list`.
 
 ## Categories
 
@@ -188,6 +188,22 @@ concatenated). Settings apply only to settings-bearing categories (`tools`);
 `skills` carry just `enabled`. Whether a skill is advertised to
 the model is fixed per skill, not configurable — see
 [Registered vs advertised](#registered-vs-advertised).
+
+Plugin options use OpenCode's object entry in `opencode.json(c)` (a plain string
+entry has no options):
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "openkit@git+https://github.com/jviniciusb/openkit.git",
+      "options": {
+        "tools": { "context-injections": { "enabled": false } }
+      }
+    }
+  ]
+}
+```
 
 ### Example
 
@@ -308,10 +324,12 @@ hides a skill from the model and rejects loading it, even when openkit lists it
 as enabled.
 
 To change a packaged skill's visibility without editing the package, add a skill
-with the same id under `.opencode/skills/<id>/SKILL.md`. OpenCode registers
-discovered and configured skills after plugin skills, so the project copy wins.
-The copy is independent of the packaged file and must be maintained with it;
-editing the packaged file is overwritten on update.
+with the same id under `.opencode/skills/<id>/SKILL.md`. OpenCode loads disk and
+MCP skills before external plugins, and openkit leaves any existing skill with
+the same id in place, so the project copy (or an MCP skill, or an earlier
+plugin's skill) keeps precedence instead of being overwritten. The copy is
+independent of the packaged file and must be maintained with it; editing the
+packaged file is overwritten on update.
 
 `sdd-flow` is a self-contained orchestrator: it sequences spec-driven
 development end to end — brainstorming candidate approaches before the interview

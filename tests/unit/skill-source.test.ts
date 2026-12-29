@@ -51,6 +51,8 @@ interface Fixture {
 function initRepo(build: (repo: string) => void): Fixture {
   const repo = tempRoot()
   execFileSync("git", ["init", "-q"], { cwd: repo })
+  // Keep fixture blobs byte-exact even when the host sets core.autocrlf.
+  execFileSync("git", ["config", "core.autocrlf", "false"], { cwd: repo })
   build(repo)
   const head = commit(repo, "init")
   return { repo, head }
