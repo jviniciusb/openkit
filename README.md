@@ -189,6 +189,22 @@ concatenated). Settings apply only to settings-bearing categories (`tools`);
 the model is fixed per skill, not configurable — see
 [Registered vs advertised](#registered-vs-advertised).
 
+Plugin options use OpenCode's object entry in `opencode.json(c)` (a plain string
+entry has no options):
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "openkit@git+https://github.com/jviniciusb/openkit.git",
+      "options": {
+        "tools": { "context-injections": { "enabled": false } }
+      }
+    }
+  ]
+}
+```
+
 ### Example
 
 ```jsonc
@@ -309,10 +325,11 @@ as enabled.
 
 To change a packaged skill's visibility without editing the package, add a skill
 with the same id under `.opencode/skills/<id>/SKILL.md`. OpenCode loads disk and
-MCP skills before external plugins, and openkit leaves an existing skill with
-the same id in place, so the project copy wins. The copy is independent of the
-packaged file and must be maintained with it; editing the packaged file is
-overwritten on update.
+MCP skills before external plugins, and openkit leaves any existing skill with
+the same id in place, so the project copy (or an MCP skill, or an earlier
+plugin's skill) keeps precedence instead of being overwritten. The copy is
+independent of the packaged file and must be maintained with it; editing the
+packaged file is overwritten on update.
 
 `sdd-flow` is a self-contained orchestrator: it sequences spec-driven
 development end to end — brainstorming candidate approaches before the interview

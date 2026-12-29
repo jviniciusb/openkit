@@ -42,9 +42,9 @@ Add the git spec to the `plugins` array of `opencode.json(c)`:
 }
 ```
 
-If `openkit` or its git spec is already present, skip this step. If the
-array already has entries, append — do not remove or reorder existing ones. If
-there is no `plugins` key, add one.
+If an `openkit` entry is already present (a string or git spec, or an object
+with `"package"`), skip this step. If the array already has entries, append — do
+not remove or reorder existing ones. If there is no `plugins` key, add one.
 
 ## Step 2 — Configure (optional)
 
@@ -135,6 +135,9 @@ A project file only needs the values that differ from global. Settings
 deep-merge (settings-bearing categories only); `enabled` and arrays replace.
 Precedence, low → high: item `defaultSettings` < global config < project config
 (farther → nearer) < `opencode.json` plugin `options`.
+
+To configure through `opencode.json(c)` instead, use an object entry with
+`"package": "<spec>"` and `"options": { ... }` holding the same config shape.
 
 ## Step 3 — Wait for OpenCode to load the plugin
 
