@@ -89,19 +89,20 @@ test("tool definitions forward host options such as codemode", async () => {
 test("commands and skills add their definition without a namespace call", async () => {
   const added: unknown[] = []
   // V2 dropped `namespace()` from these editors; calling it would throw here.
-  const editor = { add: (definition: unknown) => added.push(definition) }
+  const commandEditor = { add: (definition: unknown) => added.push(definition) }
+  const skillEditor = { get: () => undefined, add: (definition: unknown) => added.push(definition) }
   const { ctx } = createFakeContext()
   const withEditors = {
     ...ctx,
     command: {
       transform: async (callback: (editor: any) => void) => {
-        callback(editor)
+        callback(commandEditor)
         return { dispose() {} }
       },
     },
     skill: {
       transform: async (callback: (editor: any) => void) => {
-        callback(editor)
+        callback(skillEditor)
         return { dispose() {} }
       },
     },
@@ -113,4 +114,24 @@ test("commands and skills add their definition without a namespace call", async 
     { name: "kit" },
     { id: "s", name: "S", path: "/tmp/SKILL.md", content: "body" },
   ])
+})
+
+test("kit.skill leaves an existing skill with the same id in place", async () => {
+  const added: unknown[] = []
+  const { ctx } = createFakeContext()
+  const withEditor = {
+    ...ctx,
+    skill: {
+      transform: async (callback: (editor: any) => void) => {
+        callback({
+          get: (id: string) => (id === "s" ? { id } : undefined),
+          add: (definition: unknown) => added.push(definition),
+        })
+        return { dispose() {} }
+      },
+    },
+  }
+  const kit = createKitApi("t", withEditor, "0.0.0")
+  await kit.skill({ id: "s", name: "S", path: "/tmp/SKILL.md", content: "body" })
+  expect(added).toEqual([])
 })

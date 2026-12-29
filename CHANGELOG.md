@@ -17,9 +17,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Mode object form (`pinned`, `description`, `input`, `output`, `idempotent`)
   and the deprecated top-level `pinned`; `execute.before` events carry `info` and
   `codemode`; `SkillDefinition` requires `path` and `content`.
-- `registerSkill` leaves an existing skill with the same id in place. OpenCode
-  2.7.0 loads disk and MCP skills before external plugins, so yielding preserves
-  the documented project-skill override instead of clobbering it on load.
+- `registerSkill` and `kit.skill` leave an existing skill with the same id in
+  place. OpenCode 2.7.0 loads disk and MCP skills before external plugins, so
+  yielding preserves the documented project-skill override instead of
+  clobbering it on load.
 - The doctor and plugin-options reader accept the documented
   `{ "package": "openkit", "options": {...} }` plugin entry alongside the legacy
   tuple form.

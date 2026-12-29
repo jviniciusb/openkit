@@ -6,11 +6,11 @@ import type {
   Logger,
   Registration,
   SkillDefinition,
-  SkillEditor,
   ToolDefinition,
   ToolEditor,
 } from "./context"
 import type { KitApi } from "./tool"
+import { registerSkillInfo } from "./skill"
 
 /** Builds the scoped logger surfaced to a single tool. */
 function scopedLogger(toolId: string): Logger {
@@ -71,9 +71,7 @@ export function createKitApi(
       })
     },
     async skill(def: SkillDefinition): Promise<Registration> {
-      return ctx.skill.transform((editor: SkillEditor) => {
-        editor.add(def)
-      })
+      return registerSkillInfo(ctx, def)
     },
     async on(kind: string, handler: HookHandler, opts?: unknown): Promise<Registration> {
       return ctx.session.hook(kind, handler, opts)

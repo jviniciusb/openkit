@@ -113,19 +113,11 @@ test("registerSkill adds the loaded info through ctx.skill.transform", async () 
 })
 
 test("registerSkill leaves an existing skill with the same id in place", async () => {
-  const { ctx } = createFakeContext()
-  const added: unknown[] = []
-  Object.defineProperty(ctx, "skill", {
-    value: {
-      async transform(callback: (editor: { get(id: string): { id: string } | undefined; add(definition: unknown): void }) => void) {
-        callback({
-          get: (id) => (id === "s" ? { id: "s" } : undefined),
-          add: (definition) => added.push(definition),
-        })
-        return { dispose() {} }
-      },
-    },
-  })
+  const { ctx, calls } = createFakeContext()
+  const existing = { id: "s", name: "Existing", path: "/tmp/SKILL.md", content: "existing" }
+  await ctx.skill.transform((editor) => editor.add(existing))
   await registerSkill(ctx, tempSkill("s", `---\nname: S\n---\nbody`))
-  expect(added).toEqual([])
+  expect(
+    calls.skill.filter((entry) => typeof entry === "object" && entry !== null && "id" in entry),
+  ).toEqual([existing])
 })
