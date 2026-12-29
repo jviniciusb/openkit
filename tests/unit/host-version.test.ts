@@ -8,20 +8,20 @@ import { createFakeContext } from "../../src/core/testing"
 import plugin from "../../src/plugin"
 
 test("reports a host older than the floor", () => {
-  expect(isVersionOlder("2.2.4", MIN_OPENCODE_VERSION)).toBe(true)
+  expect(isVersionOlder("2.6.9", MIN_OPENCODE_VERSION)).toBe(true)
   expect(isVersionOlder("2.1.99", MIN_OPENCODE_VERSION)).toBe(true)
   expect(isVersionOlder("1.9.0", MIN_OPENCODE_VERSION)).toBe(true)
 })
 
 test("accepts the floor and newer hosts", () => {
   expect(isVersionOlder(MIN_OPENCODE_VERSION, MIN_OPENCODE_VERSION)).toBe(false)
-  expect(isVersionOlder("2.3.1", MIN_OPENCODE_VERSION)).toBe(false)
+  expect(isVersionOlder("2.7.1", MIN_OPENCODE_VERSION)).toBe(false)
   expect(isVersionOlder("3.0.0", MIN_OPENCODE_VERSION)).toBe(false)
 })
 
 test("compares only the numeric triple", () => {
   expect(isVersionOlder(`${MIN_OPENCODE_VERSION}-beta.1`, MIN_OPENCODE_VERSION)).toBe(false)
-  expect(isVersionOlder("2.2.4+build.7", MIN_OPENCODE_VERSION)).toBe(true)
+  expect(isVersionOlder("2.6.9+build.7", MIN_OPENCODE_VERSION)).toBe(true)
 })
 
 test("never warns on a version it cannot parse", () => {

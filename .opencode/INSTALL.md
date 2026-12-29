@@ -9,14 +9,15 @@ OpenCode V2 setup. If you can read this file, follow it.
 
 openkit is one OpenCode V2 plugin that hosts independently toggleable
 items — tools and skills. Installing it means: register the plugin,
-optionally configure it, restart OpenCode, and verify. Do the four steps below in
-order and report the result to the user.
+optionally configure it, wait for OpenCode to load it, and verify. Do the four
+steps below in order and report the result to the user.
 
 ## Before you start
 
-- Confirm OpenCode V2 `>= 2.3.0` is installed (`opencode --version`).
-- No CLI or checkout is required. The plugin registers `/kit` after OpenCode
-  restarts; use it to list, toggle, and configure items in-session.
+- Confirm OpenCode V2 `>= 2.7.0` is installed (`opencode --version`).
+- No CLI or checkout is required. The plugin registers `/kit` once OpenCode
+  loads the config change; use it to list, toggle, and configure items
+  in-session.
 - Locate the user's OpenCode config. It may be `opencode.json` or
   `opencode.jsonc`, either globally (`~/.config/opencode/opencode.json`) or in
   the project root. Prefer the file the user already uses.
@@ -52,7 +53,7 @@ The kit reads `openkit.jsonc` from the global
 (`<project>/.opencode/openkit.jsonc`) locations. Both are optional: shipped
 skills and tools default to on, so the plugin works without a config file.
 
-**Preferred:** after the Step 3 restart, use `/kit list` to see items, `/kit enable <id>` or
+**Preferred:** after Step 3 confirms the plugin loaded, use `/kit list` to see items, `/kit enable <id>` or
 `/kit disable <id>` to toggle them, and `/kit config set <id> <key> <value>` to
 write a setting.
 
@@ -135,17 +136,18 @@ deep-merge (settings-bearing categories only); `enabled` and arrays replace.
 Precedence, low → high: item `defaultSettings` < global config < project config
 (farther → nearer) < `opencode.json` plugin `options`.
 
-## Step 3 — Restart OpenCode
+## Step 3 — Wait for OpenCode to load the plugin
 
-Plugins load at OpenCode startup. Restart the service so it picks up the new
-entry. For example:
+OpenCode watches its config and reloads plugin changes live, installing a
+missing package in the background. Wait a moment for the plugin to load; if
+`/kit` is still missing, force a reload:
 
 ```bash
-opencode service restart
+opencode reload
 ```
 
-or quit and relaunch OpenCode. If the user has a long-lived session they care
-about, tell them a restart is required before continuing.
+Use `opencode service restart` only as a fallback if the reload does not pick it
+up.
 
 ## Step 4 — Verify
 
@@ -159,7 +161,7 @@ Success shows `tools:` and `skills:` sections with each item and its resolved
 state. The shipped tool is `context-injections`; twenty-one skills should be
 listed.
 
-- If `/kit` is not available after a restart, the plugin did not load. Check
+- If `/kit` is not available after a reload, the plugin did not load. Check
   that `opencode.json(c)` parses, that the `plugins` entry is present, and check
   the OpenCode logs.
 - If an item is missing or unexpectedly disabled, check the config files and
@@ -190,5 +192,5 @@ Tell the user, concisely:
 
 1. Which `opencode.json(c)` you edited and that `openkit` was added.
 2. Whether you created or updated a config file (optional).
-3. That OpenCode needs a restart (done or pending).
+3. That the config entry is saved and the plugin was loaded (or that a reload was requested).
 4. The `/kit list` result, or the error if `/kit` is unavailable.

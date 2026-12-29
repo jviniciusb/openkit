@@ -108,6 +108,9 @@ test("commands and skills add their definition without a namespace call", async 
   }
   const kit = createKitApi("t", withEditors, "0.0.0")
   await kit.command({ name: "kit" })
-  await kit.skill({ id: "s", name: "S" })
-  expect(added).toEqual([{ name: "kit" }, { id: "s", name: "S" }])
+  await kit.skill({ id: "s", name: "S", path: "/tmp/SKILL.md", content: "body" })
+  expect(added).toEqual([
+    { name: "kit" },
+    { id: "s", name: "S", path: "/tmp/SKILL.md", content: "body" },
+  ])
 })

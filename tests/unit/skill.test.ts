@@ -111,3 +111,21 @@ test("registerSkill adds the loaded info through ctx.skill.transform", async () 
   expect(info.description).toBe("D")
   expect(info.content).toBe("body")
 })
+
+test("registerSkill leaves an existing skill with the same id in place", async () => {
+  const { ctx } = createFakeContext()
+  const added: unknown[] = []
+  Object.defineProperty(ctx, "skill", {
+    value: {
+      async transform(callback: (editor: { get(id: string): { id: string } | undefined; add(definition: unknown): void }) => void) {
+        callback({
+          get: (id) => (id === "s" ? { id: "s" } : undefined),
+          add: (definition) => added.push(definition),
+        })
+        return { dispose() {} }
+      },
+    },
+  })
+  await registerSkill(ctx, tempSkill("s", `---\nname: S\n---\nbody`))
+  expect(added).toEqual([])
+})

@@ -72,6 +72,7 @@ async function* emptyEvents(): AsyncGenerator<KitEvent> {}
 /** A recording editor shared by the tool/command/skill transforms. */
 interface RecordingEditor<D> {
   namespace(namespace: Namespace): void
+  get(id: string): D | undefined
   add(definition: D): void
 }
 
@@ -86,6 +87,15 @@ function recordingEditor<D>(bucket: unknown[]): RecordingEditor<D> & { finish():
   return {
     namespace(namespace: Namespace) {
       namespaceSeen.push(namespace)
+    },
+    get(id: string) {
+      return bucket.find(
+        (entry) =>
+          typeof entry === "object" &&
+          entry !== null &&
+          "id" in entry &&
+          (entry as { id?: unknown }).id === id,
+      ) as D | undefined
     },
     add(definition: D) {
       bucket.push(definition)

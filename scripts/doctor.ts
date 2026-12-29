@@ -6,7 +6,7 @@ import { categories as catalogCategories } from "../src/catalog"
 import { PLUGIN_ID } from "../src/constants"
 import { discoverKitConfigFiles, globalOpencodePaths, opencodeConfigPaths } from "../src/config/discover"
 import type { KitConfigFile } from "../src/config/types"
-import { readPluginOptions } from "../src/config/effective"
+import { pluginPackageName, readPluginOptions } from "../src/config/effective"
 import type { KitCategory } from "../src/core/category"
 import { itemId, resolveCategoryEntry } from "../src/core/engine"
 
@@ -68,25 +68,6 @@ function scanConfigs(io: DoctorIo): ConfigScan {
   }
 
   return { configs, errors }
-}
-
-/**
- * Package name of a plugin entry, or `undefined` when it has none.
- *
- * Handles every spec OpenCode accepts: `"openkit"`,
- * `"openkit@git+https://…"`, `"@acme/openkit@1.2.0"`, `{ package: "openkit" }`,
- * and `["openkit", options]`.
- */
-function pluginPackageName(entry: unknown): string | undefined {
-  if (typeof entry === "string") {
-    const separator = entry.indexOf("@", entry.startsWith("@") ? 1 : 0)
-    return separator === -1 ? entry : entry.slice(0, separator)
-  }
-  if (Array.isArray(entry)) return pluginPackageName(entry[0])
-  if (typeof entry === "object" && entry !== null && "package" in entry) {
-    return pluginPackageName((entry as { package?: unknown }).package)
-  }
-  return undefined
 }
 
 /** True when an OpenCode config at `path` lists `pluginId` in `plugins`. */

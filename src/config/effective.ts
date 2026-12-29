@@ -85,14 +85,44 @@ export async function buildConfigLayers(
   return layers
 }
 
-/** Extracts the options object from an `opencode.json` `plugins` array entry. */
+/**
+ * Package name of a plugin entry, or `undefined` when it has none.
+ *
+ * Handles every spec OpenCode accepts: `"openkit"`,
+ * `"openkit@git+https://…"`, `"@acme/openkit@1.2.0"`, `{ package: "openkit" }`,
+ * and the legacy `["openkit", options]` tuple.
+ */
+export function pluginPackageName(entry: unknown): string | undefined {
+  if (typeof entry === "string") {
+    const separator = entry.indexOf("@", entry.startsWith("@") ? 1 : 0)
+    return separator === -1 ? entry : entry.slice(0, separator)
+  }
+  if (Array.isArray(entry)) return pluginPackageName(entry[0])
+  if (typeof entry === "object" && entry !== null && "package" in entry) {
+    return pluginPackageName((entry as { package?: unknown }).package)
+  }
+  return undefined
+}
+
+/**
+ * Extracts this plugin's options object from an `opencode.json` `plugins`
+ * array entry, supporting both `{ package, options }` and legacy tuples.
+ */
 function pluginOptionsFrom(plugins: unknown): KitConfigFile | undefined {
   if (!Array.isArray(plugins)) return undefined
 
   let merged: KitConfigFile | undefined
   for (const entry of plugins) {
-    if (!Array.isArray(entry) || entry[0] !== PLUGIN_ID) continue
-    const options = entry[1]
+    let options: unknown
+    if (Array.isArray(entry)) {
+      if (pluginPackageName(entry) !== PLUGIN_ID) continue
+      options = entry[1]
+    } else if (typeof entry === "object" && entry !== null && "package" in entry) {
+      if (pluginPackageName(entry) !== PLUGIN_ID) continue
+      options = (entry as { options?: unknown }).options
+    } else {
+      continue
+    }
     if (typeof options !== "object" || options === null || Array.isArray(options)) continue
     merged = deepMerge(merged ?? {}, options) as KitConfigFile
   }

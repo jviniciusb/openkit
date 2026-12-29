@@ -237,7 +237,13 @@ export function skillDescription(skill: KitSkill): string {
   }
 }
 
-/** Loads a skill and registers its info through `ctx.skill.transform`. */
+/**
+ * Loads a skill and registers its info through `ctx.skill.transform`.
+ *
+ * OpenCode loads disk and MCP skills before external plugins, so an existing
+ * skill with the same id is left in place: a project copy keeps overriding the
+ * packaged skill instead of being clobbered by plugin-load order.
+ */
 export async function registerSkill(
   ctx: KitContext,
   skill: KitSkill,
@@ -245,5 +251,8 @@ export async function registerSkill(
   const info = loadSkill(skill)
   // Spread into a fresh literal: object literals satisfy the index signature
   // `SkillDefinition` requires, while the `SkillInfo` interface does not.
-  return ctx.skill.transform((editor) => editor.add({ ...info }))
+  return ctx.skill.transform((editor) => {
+    if (editor.get(info.id) !== undefined) return
+    editor.add({ ...info })
+  })
 }
