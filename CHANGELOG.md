@@ -6,6 +6,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-29
+
 ### Changed
 
 - **Breaking:** the supported floor is OpenCode `>= 2.7.0`, in
@@ -736,7 +738,8 @@ The first release of the opencode-kit framework.
 - `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `.opencode/INSTALL.md`, and
   `docs/examples/opencode-kit.jsonc`.
 
-[Unreleased]: https://github.com/jviniciusb/openkit/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/jviniciusb/openkit/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/jviniciusb/openkit/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/jviniciusb/openkit/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/jviniciusb/openkit/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/jviniciusb/openkit/compare/v0.29.0...v0.30.0
